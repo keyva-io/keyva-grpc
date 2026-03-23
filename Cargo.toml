@@ -1,0 +1,21 @@
+[package]
+name = "keyva-grpc"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# For local development:
+keyva-client = { path = "../keyva/keyva-client" }
+# For CI/Docker builds:
+# keyva-client = { git = "https://github.com/keyva-io/keyva", tag = "v0.1.0" }
+tonic = "0.13"
+prost = "0.13"
+tokio = { version = "1", features = ["full"] }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+serde_json = "1"
+tokio-stream = "0.1"
+
+[build-dependencies]
+tonic-build = "0.13"

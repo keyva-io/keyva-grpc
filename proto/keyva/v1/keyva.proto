@@ -1,0 +1,176 @@
+syntax = "proto3";
+package keyva.v1;
+
+service Keyva {
+  rpc Issue(IssueRequest) returns (IssueResponse);
+  rpc Verify(VerifyRequest) returns (VerifyResponse);
+  rpc Revoke(RevokeRequest) returns (RevokeResponse);
+  rpc Refresh(RefreshRequest) returns (RefreshResponse);
+  rpc Update(UpdateRequest) returns (UpdateResponse);
+  rpc Inspect(InspectRequest) returns (InspectResponse);
+  rpc Rotate(RotateRequest) returns (RotateResponse);
+  rpc Jwks(JwksRequest) returns (JwksResponse);
+  rpc KeyState(KeyStateRequest) returns (KeyStateResponse);
+  rpc Health(HealthRequest) returns (HealthResponse);
+  rpc Schema(SchemaRequest) returns (SchemaResponse);
+  rpc Keys(KeysRequest) returns (KeysResponse);
+  rpc Suspend(SuspendRequest) returns (SuspendResponse);
+  rpc Unsuspend(UnsuspendRequest) returns (UnsuspendResponse);
+
+  // Streaming
+  rpc Subscribe(SubscribeRequest) returns (stream LifecycleEvent);
+}
+
+// --- Requests ---
+
+message IssueRequest {
+  string keyspace = 1;
+  string claims_json = 2;    // JSON-encoded claims
+  string metadata_json = 3;  // JSON-encoded metadata
+  optional uint64 ttl_secs = 4;
+  optional string idempotency_key = 5;
+}
+
+message VerifyRequest {
+  string keyspace = 1;
+  string token = 2;
+  optional string payload = 3;
+  bool check_revoked = 4;
+}
+
+message RevokeRequest {
+  string keyspace = 1;
+  oneof target {
+    string credential_id = 2;
+    string family_id = 3;
+    BulkIds bulk = 4;
+  }
+  optional uint64 ttl_secs = 5;
+}
+
+message BulkIds {
+  repeated string ids = 1;
+}
+
+message RefreshRequest {
+  string keyspace = 1;
+  string token = 2;
+}
+
+message UpdateRequest {
+  string keyspace = 1;
+  string credential_id = 2;
+  string metadata_json = 3;
+}
+
+message InspectRequest {
+  string keyspace = 1;
+  string credential_id = 2;
+}
+
+message RotateRequest {
+  string keyspace = 1;
+  bool force = 2;
+  bool nowait = 3;
+  bool dryrun = 4;
+}
+
+message JwksRequest { string keyspace = 1; }
+message KeyStateRequest { string keyspace = 1; }
+message HealthRequest { optional string keyspace = 1; }
+message SchemaRequest { string keyspace = 1; }
+
+message KeysRequest {
+  string keyspace = 1;
+  optional string cursor = 2;
+  optional string pattern = 3;
+  optional string state = 4;
+  optional uint32 count = 5;
+}
+
+message SuspendRequest {
+  string keyspace = 1;
+  string credential_id = 2;
+}
+
+message UnsuspendRequest {
+  string keyspace = 1;
+  string credential_id = 2;
+}
+
+message SubscribeRequest { string channel = 1; }
+
+// --- Responses ---
+
+message IssueResponse {
+  string status = 1;
+  optional string api_key = 2;
+  optional string token = 3;
+  optional string credential_id = 4;
+  optional string family_id = 5;
+  optional string signature = 6;
+  optional string kid = 7;
+}
+
+message VerifyResponse {
+  string status = 1;
+  bool valid = 2;
+  optional string credential_id = 3;
+  optional string claims_json = 4;
+  optional string metadata_json = 5;
+  optional int64 cache_until = 6;
+}
+
+message RevokeResponse { string status = 1; }
+message RefreshResponse {
+  string status = 1;
+  string token = 2;
+  string credential_id = 3;
+  string family_id = 4;
+}
+
+message UpdateResponse { string status = 1; }
+message InspectResponse {
+  string status = 1;
+  string data_json = 2; // Full response as JSON
+}
+
+message RotateResponse {
+  string status = 1;
+  string data_json = 2;
+}
+
+message JwksResponse {
+  string status = 1;
+  string jwks_json = 2;
+}
+
+message KeyStateResponse {
+  string status = 1;
+  string data_json = 2;
+}
+
+message HealthResponse {
+  string status = 1;
+  string state = 2;
+}
+
+message SchemaResponse {
+  string status = 1;
+  string data_json = 2;
+}
+
+message KeysResponse {
+  string status = 1;
+  string data_json = 2;
+}
+
+message SuspendResponse { string status = 1; }
+message UnsuspendResponse { string status = 1; }
+
+message LifecycleEvent {
+  string event_type = 1;
+  string keyspace = 2;
+  string detail = 3;
+  uint64 timestamp = 4;
+}
